@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>דף עבודה – קלט, פלט, פעולות חשבון, Math ו-Random</title>
+<meta name="claude:search" content="Interactive Hebrew worksheet for 10th-grade C# students on console input and output, arithmetic with integer division and modulo, Math class functions and Random. Students answer multiple-choice review questions with instant feedback, fill in self-checking trace tables, write code for graded exercises with hints and solutions, solve a bagrut-style parking-lot problem, review common mistakes and write a reflection. Includes a small Random range simulator.">
+<meta name="color-scheme" content="light">
+<style>
+  :root{
+    --ink:#1f2a37; --muted:#5b6b7c; --line:#dde3ea; --bg:#f6f8fb; --card:#ffffff;
+    --accent:#1d5fa8; --accent-soft:#e8f0fa; --ok:#1e7a46; --ok-soft:#e6f4ec;
+    --bad:#b3261e; --bad-soft:#fbeaea; --warn:#8a5a00; --warn-soft:#fff4dc;
+    --code-bg:#f3f5f8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;line-height:1.65;
+    direction:rtl;text-align:right}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 18px 80px}
+  header.top{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:18px}
+  header.top h1{margin:0 0 6px;font-size:1.7rem}
+  header.top p{margin:0;color:var(--muted)}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 12px;font-size:.85rem}
+  .progress{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px}
+  .bar{height:10px;background:#e3e8ef;border-radius:99px;overflow:hidden}
+  .bar>div{height:100%;width:0;background:var(--accent);transition:width .3s}
+  .progress small{color:var(--muted)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:18px 0}
+  section>h2{margin:0 0 4px;font-size:1.3rem;color:var(--accent)}
+  section>.sub{color:var(--muted);margin:0 0 14px}
+  h3{font-size:1.08rem;margin:18px 0 6px}
+  .skill{display:inline-block;background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:1px 10px;font-size:.82rem;margin-inline-start:6px;font-weight:600}
+  .level{display:inline-block;border-radius:6px;padding:1px 10px;font-size:.82rem;font-weight:600;color:#fff}
+  .l1{background:#3a8f5c}.l2{background:#c08a1e}.l3{background:#b5473a}.l4{background:#5a3fa8}
+
+  /* code is always LTR */
+  pre, code, textarea.code, input.code, .ltr{direction:ltr !important;text-align:left !important;unicode-bidi:isolate}
+  pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;
+      font-family:Consolas,"Courier New",monospace;font-size:.92rem;line-height:1.5;margin:8px 0;position:relative}
+  code{font-family:Consolas,"Courier New",monospace;background:var(--code-bg);padding:0 5px;border-radius:4px;font-size:.92em}
+  .copy{position:absolute;top:6px;right:6px;font-size:.75rem;padding:2px 8px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;direction:rtl}
+
+  table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.93rem}
+  th,td{border:1px solid var(--line);padding:6px 9px;vertical-align:top}
+  th{background:var(--accent-soft)}
+  td.ltr{white-space:nowrap}
+
+  .theory-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.theory-grid{grid-template-columns:1fr}}
+  .tcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcfe}
+  .tcard h3{margin-top:0}
+
+  /* MCQ */
+  .q{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+  .q .stem{font-weight:600}
+  .opts{display:grid;gap:7px;margin-top:8px}
+  .opt{border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;background:#fff;text-align:right;font:inherit;color:inherit}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{background:var(--ok-soft);border-color:var(--ok)}
+  .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+  .opt[disabled]{cursor:default}
+  .fb{margin-top:8px;padding:8px 12px;border-radius:8px;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:var(--ok-soft);color:var(--ok)}
+  .fb.bad{background:var(--bad-soft);color:var(--bad)}
+  .fb .why{color:var(--ink);display:block;margin-top:4px}
+
+  /* exercises */
+  .ex{border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+  .ex h3{margin-top:0}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  button.b{font:inherit;font-size:.9rem;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:8px;padding:5px 14px;cursor:pointer}
+  button.b:hover{background:var(--accent-soft)}
+  .reveal{display:none;margin-top:10px;border-inline-start:4px solid var(--accent);padding:8px 12px;background:#fafcff;border-radius:6px}
+  .reveal.hint{border-color:#c08a1e;background:#fffaf0}
+  .reveal.show{display:block}
+  textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;resize:vertical}
+  textarea.code{font-family:Consolas,"Courier New",monospace;font-size:.9rem;min-height:170px;background:#fcfdff}
+  label.done{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--muted);cursor:pointer}
+  .io{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:620px){.io{grid-template-columns:1fr}}
+  .io div{border:1px dashed var(--line);border-radius:8px;padding:6px 10px}
+  .io b{display:block;font-size:.85rem;color:var(--muted)}
+
+  /* mistakes */
+  .mistake{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+  .mistake h3{margin:0 0 4px;color:var(--bad)}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:620px){.twocol{grid-template-columns:1fr}}
+  .tag-bad,.tag-ok{font-size:.8rem;font-weight:700}
+  .tag-bad{color:var(--bad)} .tag-ok{color:var(--ok)}
+
+  /* random lab */
+  .lab{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcfe;margin-top:14px}
+  .lab .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .lab input{width:70px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;font:inherit}
+  .hist{margin-top:10px;display:grid;gap:3px}
+  .hrow{display:grid;grid-template-columns:42px 1fr 48px;gap:8px;align-items:center;direction:ltr}
+  .hrow .v{text-align:right;font-family:Consolas,monospace}
+  .hrow .bb{height:14px;background:var(--accent);border-radius:3px}
+  .hrow .c{font-size:.8rem;color:var(--muted)}
+  .labmsg{margin-top:8px;font-size:.92rem}
+
+  .note{background:var(--warn-soft);border-radius:8px;padding:8px 12px;margin:10px 0;font-size:.93rem}
+  ol.parts>li{margin-bottom:10px}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;margin-top:24px}
+
+  @media print{
+    .progress,.btns,.copy,.lab,label.done{display:none !important}
+    .reveal{display:none !important}
+    section,.ex,.q{break-inside:avoid}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>דף עבודה: קלט, פלט, פעולות חשבון, Math ו-Random</h1>
+  <p>שפת C# · כיתה י · הכנה לבגרות. כל הקוד מיועד להרצה ב-GDB Online (Console בלבד).</p>
+  <div class="meta">
+    <span class="pill">Console.ReadLine / WriteLine</span>
+    <span class="pill">/  ו-  %</span>
+    <span class="pill">המרות טיפוסים</span>
+    <span class="pill">Math</span>
+    <span class="pill">Random</span>
+  </div>
+</header>
+
+<div class="progress">
+  <div class="bar"><div id="pbar"></div></div>
+  <small id="ptext">התקדמות: 0%</small>
+</div>
+
+<!-- ============ 0. תזכורת ============ -->
+<section id="theory">
+  <h2>תזכורת קצרה</h2>
+  <p class="sub">רק מה שצריך כדי לפתור את הדף. אם משהו פה לא ברור, חזרו לחומר שלמדנו בכיתה.</p>
+
+  <div class="theory-grid">
+    <div class="tcard">
+      <h3>קלט ופלט</h3>
+      <pre>int n = int.Parse(Console.ReadLine());
+double x = double.Parse(Console.ReadLine());
+
+Console.Write("no new line ");
+Console.WriteLine("with new line");
+Console.WriteLine("a={0}, b={1}", a, b);</pre>
+      <p><code>Console.ReadLine()</code> תמיד מחזירה <b>מחרוזת</b>. כדי לחשב איתה צריך להמיר אותה ב-<code>int.Parse</code> או ב-<code>double.Parse</code>.</p>
+    </div>
+    <div class="tcard">
+      <h3>חילוק ושארית</h3>
+      <table>
+        <tr><th>ביטוי</th><th>תוצאה</th><th>למה</th></tr>
+        <tr><td class="ltr">17 / 5</td><td class="ltr">3</td><td>שני שלמים, ולכן חילוק בשלמים</td></tr>
+        <tr><td class="ltr">17 % 5</td><td class="ltr">2</td><td>השארית</td></tr>
+        <tr><td class="ltr">17 / 5.0</td><td class="ltr">3.4</td><td>אחד מהם double</td></tr>
+        <tr><td class="ltr">(double)17 / 5</td><td class="ltr">3.4</td><td>המרה לפני החילוק</td></tr>
+        <tr><td class="ltr">(int)3.9</td><td class="ltr">3</td><td>חיתוך, לא עיגול</td></tr>
+      </table>
+      <p>ספרות של מספר: <code>n % 10</code> = אחדות, <code>n / 10 % 10</code> = עשרות, <code>n / 100 % 10</code> = מאות.</p>
+    </div>
+    <div class="tcard">
+      <h3>פונקציות Math</h3>
+      <table>
+        <tr><th>פעולה</th><th>דוגמה</th><th>תוצאה</th></tr>
+        <tr><td class="ltr">Math.Abs(x)</td><td class="ltr">Math.Abs(-7)</td><td class="ltr">7</td></tr>
+        <tr><td class="ltr">Math.Sqrt(x)</td><td class="ltr">Math.Sqrt(49)</td><td class="ltr">7 (double)</td></tr>
+        <tr><td class="ltr">Math.Pow(x, y)</td><td class="ltr">Math.Pow(2, 5)</td><td class="ltr">32 (double)</td></tr>
+        <tr><td class="ltr">(int)Math.Round(x)</td><td class="ltr">(int)Math.Round(3.67)</td><td class="ltr">4</td></tr>
+        <tr><td class="ltr">(int)x</td><td class="ltr">(int)3.67</td><td class="ltr">3</td></tr>
+        <tr><td class="ltr">Math.Min(x, y)</td><td class="ltr">Math.Min(12, 5)</td><td class="ltr">5</td></tr>
+        <tr><td class="ltr">Math.Max(x, y)</td><td class="ltr">Math.Max(12, 5)</td><td class="ltr">12</td></tr>
+      </table>
+      <p><code>(int)Math.Round</code> מעגל לשלם <b>הקרוב</b>, ואילו <code>(int)</code> רק חותך ומשאיר את החלק השלם.</p>
+    </div>
+    <div class="tcard">
+      <h3>מספרים אקראיים</h3>
+      <pre>Random rnd = new Random();   // once, at the start
+
+int a = rnd.Next(10);        // 0 .. 9
+int b = rnd.Next(1, 7);      // 1 .. 6  (dice)
+double d = rnd.NextDouble(); // 0.0 .. less than 1.0</pre>
+      <p>ב-<code>rnd.Next(min, max)</code> הערך <code>min</code> <b>כלול</b>, והערך <code>max</code> <b>לא כלול</b>.</p>
+    </div>
+  </div>
+
+  <div class="lab">
+    <b>מעבדת Random:</b> בחרו גבולות ובדקו אילו ערכים באמת יוצאים מ-<code class="ltr">rnd.Next(min, max)</code>.
+    <div class="row" style="margin-top:8px">
+      <span class="ltr">rnd.Next(</span>
+      <input id="labMin" class="code" type="number" value="1">
+      <span class="ltr">,</span>
+      <input id="labMax" class="code" type="number" value="7">
+      <span class="ltr">)</span>
+      <button class="b" id="labRun">הגרל 1000 פעמים</button>
+    </div>
+    <div class="hist" id="labHist"></div>
+    <div class="labmsg" id="labMsg"></div>
+  </div>
+</section>
+
+<!-- ============ 1. שאלות חזרה ============ -->
+<section id="review">
+  <h2>חלק א: שאלות חזרה</h2>
+  <p class="sub">קודם חשבו לבד ורק אחר כך לחצו. אחרי הבחירה יופיע הסבר.</p>
+  <div id="mcq"></div>
+</section>
+
+<!-- ============ 1b. טבלאות מעקב ============ -->
+<style>
+  .trace table{table-layout:auto}
+  .trace td.st{direction:ltr;text-align:left;font-family:Consolas,"Courier New",monospace;font-size:.85rem;white-space:nowrap;background:#fbfcfe}
+  .trace th{white-space:nowrap}
+  .trace th.ltrh{direction:ltr;font-family:Consolas,"Courier New",monospace}
+  .trace td.cell{padding:2px}
+  .trace td.cell input{width:100%;min-width:52px;border:1px solid transparent;background:transparent;padding:4px;font:inherit;font-family:Consolas,"Courier New",monospace;direction:ltr;text-align:center}
+  .trace td.cell input:focus{border-color:var(--accent);background:#fff;outline:none}
+  .trace td.cell.good{background:var(--ok-soft)}
+  .trace td.cell.badc{background:var(--bad-soft)}
+  .trace .tscroll{overflow-x:auto}
+  .trace .tres{margin-top:8px;font-weight:600}
+  .trace .tres.ok{color:var(--ok)} .trace .tres.bad{color:var(--bad)}
+  .trace .given{background:var(--accent-soft);border-radius:8px;padding:6px 12px;margin:8px 0;font-size:.93rem}
+</style>
+<section id="traces">
+  <h2>חלק ב: טבלאות מעקב</h2>
+  <p class="sub">בכל שורה של הטבלה כתבו רק את הערך <b>שמשתנה</b> בשורה הזאת, ובעמודת "פלט" את מה שמודפס בדיוק. לחצו "בדוק": תא ירוק הוא נכון, תא אדום דורש בדיקה חוזרת.</p>
+  <div id="traceBox"></div>
+</section>
+
+<!-- ============ 2. תרגילים מדורגים ============ -->
+<section id="exercises">
+  <h2>חלק ג: תרגילי קוד מדורגים</h2>
+  <p class="sub">כתבו את הקוד בתיבה, העתיקו אותו ל-GDB Online והריצו. בדקו את התוכנית גם על הדוגמה וגם על קלטים משלכם.</p>
+
+  <!-- basic -->
+  <div class="ex" data-ex="1">
+    <h3><span class="level l1">בסיסי</span> מחיר אחרי הנחה <span class="skill">מיומנות: תחביר קלט/פלט, המרות טיפוסים, ביטוי חשבוני</span></h3>
+    <p>כתבו תוכנית שקולטת את מחיר המוצר (מספר ממשי) ואת אחוז ההנחה (מספר שלם). התוכנית תדפיס את <b>סכום ההנחה</b> ואת <b>המחיר הסופי</b>.</p>
+    <div class="io">
+      <div><b>קלט לדוגמה</b><span class="ltr">250<br>15</span></div>
+      <div><b>פלט לדוגמה</b><span class="ltr">Discount: 37.5<br>Final price: 212.5</span></div>
+    </div>
+    <textarea class="code" placeholder="// write your code here"></textarea>
+    <div class="btns">
+      <button class="b" data-t="hint">רמז</button>
+      <button class="b" data-t="sol">פתרון</button>
+    </div>
+    <div class="reveal hint">שימו לב לסדר הפעולות. מה התוצאה של <code>15 / 100</code> כששני המספרים שלמים? איך אפשר לכתוב את הביטוי כך שהחילוק לא יחזיר 0?</div>
+    <div class="reveal sol"><pre>using System;
+class Program
+{
+    static void Main()
+    {
+        Console.Write("Price: ");
+        double price = double.Parse(Console.ReadLine());
+        Console.Write("Discount %: ");
+        int percent = int.Parse(Console.ReadLine());
+
+        double discount = price * percent / 100;   // price is double, so no int division
+        double finalPrice = price - discount;
+
+        Console.WriteLine("Discount: " + discount);
+        Console.WriteLine("Final price: " + finalPrice);
+    }
+}</pre>
+    <p>אם כותבים <code>percent / 100 * price</code>, החלק <code>percent / 100</code> מחושב ראשון בשלמים ושווה 0, ולכן ההנחה תמיד יוצאת 0.</p></div>
+    <label class="done"><input type="checkbox" class="donebox"> סיימתי והרצתי</label>
+  </div>
+
+  <!-- medium -->
+  <div class="ex" data-ex="2">
+    <h3><span class="level l2">בינוני</span> ממיר זמן <span class="skill">מיומנות: פירוק בעיה, שימוש נכון ב-/ וב-%</span></h3>
+    <p>שעון עצר מודד זמן בשניות. כתבו תוכנית שקולטת מספר שלם של שניות ומדפיסה כמה <b>שעות</b>, <b>דקות</b> ו<b>שניות</b> הוא מכיל.</p>
+    <div class="io">
+      <div><b>קלט לדוגמה</b><span class="ltr">3725</span></div>
+      <div><b>פלט לדוגמה</b><span class="ltr">1 hours, 2 minutes, 5 seconds</span></div>
+    </div>
+    <p><b>הרחבה:</b> הוסיפו גם ימים. בדקו את התוכנית עם הקלט <span class="ltr">200000</span>.</p>
+    <textarea class="code" placeholder="// write your code here"></textarea>
+    <div class="btns">
+      <button class="b" data-t="hint">רמז</button>
+      <button class="b" data-t="sol">פתרון</button>
+    </div>
+    <div class="reveal hint">בשעה יש 3600 שניות. אחרי שמצאתם את מספר השעות, מה נשאר? <code>total % 3600</code> הוא מה שנשאר אחרי שהוצאתם את כל השעות השלמות.</div>
+    <div class="reveal sol"><pre>using System;
+class Program
+{
+    static void Main()
+    {
+        int total = int.Parse(Console.ReadLine());
+
+        int hours   = total / 3600;
+        int minutes = total % 3600 / 60;
+        int seconds = total % 60;
+
+        Console.WriteLine("{0} hours, {1} minutes, {2} seconds", hours, minutes, seconds);
+
+        // extension: days
+        int days = total / 86400;
+        int h2   = total % 86400 / 3600;
+        Console.WriteLine("{0} days, {1} hours, {2} minutes, {3} seconds", days, h2, minutes, seconds);
+    }
+}</pre>
+    <p>עבור 200000: יומיים, 7 שעות, 33 דקות ו-20 שניות. שימו לב שהדקות והשניות לא משתנות כשמוסיפים ימים. למה?</p></div>
+    <label class="done"><input type="checkbox" class="donebox"> סיימתי והרצתי</label>
+  </div>
+
+  <!-- advanced -->
+  <div class="ex" data-ex="3">
+    <h3><span class="level l3">מתקדם</span> הקסם של 99 <span class="skill">מיומנות: פירוק מספר לספרות, Random, Math.Abs, הסקת מסקנות</span></h3>
+    <ol class="parts">
+      <li>כתבו תוכנית שמגרילה מספר תלת-ספרתי אקראי ומדפיסה אותו.</li>
+      <li>התוכנית תבנה ותדפיס את <b>המספר ההפוך</b> (למשל 352 הופך ל-253).</li>
+      <li>התוכנית תדפיס את ההפרש <b>בערך מוחלט</b> בין המספר להפוך שלו.</li>
+      <li>התוכנית תדפיס את תוצאת החילוק של ההפרש ב-99 ואת השארית.</li>
+      <li>הריצו לפחות 5 פעמים. מה אתם מגלים על השארית? ומה הקשר בין תוצאת החילוק לספרות של המספר? <b>הסבירו מתמטית למה זה קורה.</b></li>
+    </ol>
+    <div class="io">
+      <div><b>דוגמת הרצה</b><span class="ltr">Number: 352<br>Reversed: 253<br>Diff: 99<br>Diff/99 = 1, Diff%99 = 0</span></div>
+      <div><b>שאלה לבדיקה</b>מה יודפס כמספר הפוך עבור 120? האם זה בעיה?</div>
+    </div>
+    <textarea class="code" placeholder="// write your code here"></textarea>
+    <textarea placeholder="ההסבר שלי לחלק 5..." style="margin-top:8px;min-height:80px"></textarea>
+    <div class="btns">
+      <button class="b" data-t="hint">רמז</button>
+      <button class="b" data-t="sol">פתרון</button>
+    </div>
+    <div class="reveal hint">כתבו את המספר כ-<span class="ltr">100·h + 10·t + u</span> ואת ההפוך כ-<span class="ltr">100·u + 10·t + h</span>. מה קורה לספרת העשרות כשמחסרים?</div>
+    <div class="reveal sol"><pre>using System;
+class Program
+{
+    static void Main()
+    {
+        Random rnd = new Random();
+        int num = rnd.Next(100, 1000);      // 100 .. 999
+
+        int units    = num % 10;
+        int tens     = num / 10 % 10;
+        int hundreds = num / 100;
+
+        int reversed = units * 100 + tens * 10 + hundreds;
+        int diff = Math.Abs(num - reversed);
+
+        Console.WriteLine("Number: " + num);
+        Console.WriteLine("Reversed: " + reversed);
+        Console.WriteLine("Diff: " + diff);
+        Console.WriteLine("Diff/99 = {0}, Diff%99 = {1}", diff / 99, diff % 99);
+    }
+}</pre>
+    <p><b>ההסבר:</b> (100h + 10t + u) − (100u + 10t + h) = 99h − 99u = 99·(h − u). ספרת העשרות מתבטלת, ולכן ההפרש תמיד מתחלק ב-99. השארית תמיד 0, ותוצאת החילוק היא |h − u|, ההפרש בין ספרת המאות לספרת האחדות.</p>
+    <p>עבור 120 ההפוך הוא 21 (כלומר 021), כי אפס מוביל לא נכתב. החישוב עדיין נכון: 120 − 21 = 99.</p></div>
+    <label class="done"><input type="checkbox" class="donebox"> סיימתי והרצתי</label>
+  </div>
+</section>
+
+<!-- ============ 3. בגרות ============ -->
+<section id="bagrut">
+  <h2>חלק ד: תרגיל בסגנון בגרות</h2>
+  <p class="sub"><span class="level l4">אתגר</span> <span class="skill">מיומנות: פירוק בעיה, מעקב, ניתוח שגיאות, עיגול כלפי מעלה בעזרת חילוק בשלמים, Random</span></p>
+
+  <div class="ex" data-ex="4">
+    <h3>חניון "חנה וסע"</h3>
+    <p>בחניון עירוני משלמים <b>12 ₪ לכל שעה או חלק ממנה</b>. לדוגמה, חניה של שעה ו-5 דקות מחויבת כשתי שעות.</p>
+    <p>בעת היציאה מהחניון המערכת מגרילה לכל נהג "הנחת מזל". ההנחה היא אחד מהערכים 5%, 10%, 15% או 20%, בסיכוי שווה.</p>
+    <p>הניחו שהכניסה והיציאה הן באותו יום, ושהיציאה מאוחרת מהכניסה.</p>
+
+    <ol class="parts">
+      <li><b>(40%)</b> כתבו תוכנית שקולטת ארבעה מספרים שלמים: שעת כניסה, דקת כניסה, שעת יציאה ודקת יציאה. התוכנית תדפיס:
+        <ul>
+          <li>את משך החניה בשעות ובדקות (לדוגמה: 2 hours 25 minutes)</li>
+          <li>את מספר השעות שמחויבות בתשלום</li>
+          <li>את המחיר לפני ההנחה</li>
+          <li>את אחוז ההנחה שהוגרל ואת המחיר הסופי</li>
+        </ul>
+        <span class="note">שימו לב: עדיין לא למדנו משפטי תנאי, ואין בהם צורך בתרגיל הזה.</span>
+      </li>
+      <li><b>(20%)</b> בנו טבלת מעקב עבור הקלט <span class="ltr">9 45 12 10</span> (כניסה ב-9:45, יציאה ב-12:10), עד שורת המחיר לפני ההנחה.</li>
+      <li><b>(15%)</b> מה המחיר הסופי <b>הנמוך ביותר</b> שאפשר לקבל עבור הקלט מסעיף ב? ומה <b>הגבוה ביותר</b>?</li>
+      <li><b>(15%)</b> שני תלמידים חישבו את השעות לתשלום כל אחד בדרך משלו:
+        <pre>int billedA = (int)Math.Round(minutes / 60.0);   // student A
+int billedB = minutes / 60 + 1;                   // student B</pre>
+        לכל אחד מהם מצאו משך חניה (בדקות) שעבורו החישוב שלו <b>שגוי</b>, והסבירו מה הבעיה.</li>
+      <li><b>(10%)</b> תלמידה אחרת הגרילה את ההנחה כך:
+        <pre>int discount = rnd.Next(5, 20);</pre>
+        מצאו <b>שתי</b> בעיות בשורה הזאת ביחס לדרישות.</li>
+    </ol>
+
+    <textarea class="code" placeholder="// write your code for part 1 here"></textarea>
+    <textarea placeholder="התשובות שלי לסעיפים 2–5..." style="margin-top:8px"></textarea>
+    <div class="btns">
+      <button class="b" data-t="hint">רמז</button>
+      <button class="b" data-t="sol">פתרון</button>
+    </div>
+    <div class="reveal hint">המירו כל שעה לדקות מתחילת היום (<span class="ltr">hour * 60 + minute</span>) ואז חסרו. כדי לעגל כלפי מעלה <b>בלי משפט תנאי</b>: נסו להוסיף מספר מסוים לדקות לפני שמחלקים ב-60 בשלמים. בדקו את הרעיון על 60, 61 ו-119 דקות. להנחה: איך מקבלים בעזרת <code>rnd.Next</code> רק כפולות של 5?</div>
+    <div class="reveal sol">
+<pre>using System;
+class Program
+{
+    static void Main()
+    {
+        Random rnd = new Random();
+
+        int inH  = int.Parse(Console.ReadLine());
+        int inM  = int.Parse(Console.ReadLine());
+        int outH = int.Parse(Console.ReadLine());
+        int outM = int.Parse(Console.ReadLine());
+
+        int minutes = (outH * 60 + outM) - (inH * 60 + inM);
+        int h = minutes / 60;
+        int m = minutes % 60;
+
+        int billed = (minutes + 59) / 60;              // "rounds up" any started hour
+        int price = billed * 12;
+
+        int discount = rnd.Next(1, 5) * 5;            // 5, 10, 15 or 20
+        double finalPrice = price * (100 - discount) / 100.0;
+
+        Console.WriteLine("{0} hours {1} minutes", h, m);
+        Console.WriteLine("Billed hours: " + billed);
+        Console.WriteLine("Price before discount: " + price);
+        Console.WriteLine("Discount: {0}%, Final price: {1}", discount, finalPrice);
+    }
+}</pre>
+      <p><b>סעיף ב: טבלת מעקב</b></p>
+      <table>
+        <tr><th>שורה</th><th>inH</th><th>inM</th><th>outH</th><th>outM</th><th>minutes</th><th>h</th><th>m</th><th>billed</th><th>price</th></tr>
+        <tr><td>קלט</td><td>9</td><td>45</td><td>12</td><td>10</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="ltr">minutes = 730 − 585</td><td></td><td></td><td></td><td></td><td>145</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="ltr">h = 145 / 60</td><td></td><td></td><td></td><td></td><td></td><td>2</td><td></td><td></td><td></td></tr>
+        <tr><td class="ltr">m = 145 % 60</td><td></td><td></td><td></td><td></td><td></td><td></td><td>25</td><td></td><td></td></tr>
+        <tr><td class="ltr">billed = (145 + 59) / 60 = 204 / 60</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>3</td><td></td></tr>
+        <tr><td class="ltr">price = 3 * 12</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>36</td></tr>
+      </table>
+      <p><b>סעיף ג:</b> הנמוך ביותר: הנחה של 20%, כלומר 36 · 0.8 = <b>28.8 ₪</b>. הגבוה ביותר: הנחה של 5%, כלומר 36 · 0.95 = <b>34.2 ₪</b>.</p>
+      <p><b>הסבר לפתרון:</b> הוספת 59 "דוחפת" כל שעה שהתחילה לשעה הבאה. אם המשך הוא בדיוק שעות שלמות (למשל 120 דקות), ההוספה לא מספיקה כדי לעבור שעה: 179/60 = 2.</p>
+      <p><b>סעיף ד:</b> תלמיד א: <code>(int)Math.Round</code> מעגל לשלם <b>הקרוב</b> ולא כלפי מעלה. עבור 145 דקות: 2.4166 מתעגל ל-2, ומחויבות 2 שעות (24 ₪ במקום 36 ₪). תלמיד ב: תמיד מוסיף שעה, גם כשאין חלק של שעה. עבור 120 דקות בדיוק: 120/60 + 1 = 3, אבל צריך לחייב רק 2 שעות.</p>
+      <p><b>סעיף ה:</b> (1) הערך 20 לא כלול, כי הגבול העליון ב-<code>Next</code> לא כלול. (2) יכולים לצאת ערכים שאינם כפולות של 5, כמו 7 או 13. התיקון: <code>rnd.Next(1, 5) * 5</code>.</p>
+    </div>
+    <label class="done"><input type="checkbox" class="donebox"> סיימתי</label>
+  </div>
+</section>
+
+<!-- ============ 4. טעויות נפוצות ============ -->
+<section id="mistakes">
+  <h2>חלק ה: טעויות נפוצות</h2>
+  <p class="sub">כל אחת מהטעויות האלה עולה נקודות במבחנים. נסו להסביר כל אחת במילים שלכם.</p>
+
+  <div class="mistake">
+    <h3>1. חילוק בשלמים "בולע" את התוצאה</h3>
+    <div class="twocol">
+      <div><span class="tag-bad">✗ שגוי</span><pre>double avg = (a + b) / 2;   // a=3, b=4 → 3
+double half = 1 / 2 * x;    // always 0</pre></div>
+      <div><span class="tag-ok">✓ נכון</span><pre>double avg = (a + b) / 2.0; // 3.5
+double half = x / 2;        // x is double</pre></div>
+    </div>
+    <p>הטיפוס של המשתנה <b>שמקבל</b> את התוצאה לא משנה את אופן החישוב. החילוק נעשה לפי הטיפוסים שבתוך הביטוי.</p>
+  </div>
+
+  <div class="mistake">
+    <h3>2. שוכחים להמיר את הקלט</h3>
+    <div class="twocol">
+      <div><span class="tag-bad">✗ שגוי</span><pre>string a = Console.ReadLine();  // "5"
+string b = Console.ReadLine();  // "3"
+Console.WriteLine(a + b);       // 53</pre></div>
+      <div><span class="tag-ok">✓ נכון</span><pre>int a = int.Parse(Console.ReadLine());
+int b = int.Parse(Console.ReadLine());
+Console.WriteLine(a + b);       // 8</pre></div>
+    </div>
+  </div>
+
+  <div class="mistake">
+    <h3>3. חיבור מספרים בתוך הדפסה</h3>
+    <pre>int a = 2, b = 3;
+Console.WriteLine("Sum: " + a + b);    // Sum: 23
+Console.WriteLine("Sum: " + (a + b));  // Sum: 5</pre>
+    <p>הביטוי מחושב משמאל לימין. אחרי שמופיעה מחרוזת, כל <code>+</code> שבא אחריה מצרף טקסט ולא מחבר מספרים.</p>
+  </div>
+
+  <div class="mistake">
+    <h3>4. הגבול העליון ב-Random</h3>
+    <pre>int dice = rnd.Next(1, 6);   // 1..5, so 6 never appears!
+int dice = rnd.Next(1, 7);   // 1..6 ✓</pre>
+  </div>
+
+  <div class="mistake">
+    <h3>5. Math.Pow ו-Math.Sqrt מחזירות double</h3>
+    <div class="twocol">
+      <div><span class="tag-bad">✗ שגיאת קומפילציה</span><pre>int sq = Math.Pow(n, 2);</pre></div>
+      <div><span class="tag-ok">✓ נכון</span><pre>int sq = (int)Math.Pow(n, 2);
+int sq2 = n * n;   // even simpler</pre></div>
+    </div>
+  </div>
+
+  <div class="mistake">
+    <h3>6. בלבול בין (int) לבין (int)Math.Round</h3>
+    <pre>(int)7.99               // 7   (truncation: only the whole part)
+(int)Math.Round(7.99)   // 8   (nearest integer)
+(int)Math.Round(2.5)    // 2   (!) exactly in the middle: goes to the EVEN number
+(int)Math.Round(3.5)    // 4
+int r = Math.Round(7.8);  // compile error: Math.Round returns double</pre>
+    <p>ב-C#, כשמספר נמצא בדיוק באמצע, <code>Math.Round</code> מעגלת למספר ה<b>זוגי</b> הקרוב. כדאי לזכור את זה בשאלות מעקב. ובלי <code>(int)</code> אי אפשר לשמור את התוצאה במשתנה שלם.</p>
+  </div>
+
+  <div class="mistake">
+    <h3>7. שארית של מספר שלילי</h3>
+    <pre>Console.WriteLine(-17 % 5);   // -2  (not 3!)
+Console.WriteLine(-17 / 5);   // -3  (towards zero)</pre>
+    <p>ב-C# הסימן של השארית הוא הסימן של המספר שמחלקים. כדי לפרק מספר שלילי לספרות, עבדו עם <code>Math.Abs(n)</code>.</p>
+  </div>
+
+  <div class="mistake">
+    <h3>8. סדר הפעולות בביטויים עם / ו-%</h3>
+    <pre>int n = 4728;
+n / 10 % 10     // (n / 10) % 10  = 472 % 10 = 2   ✓ tens digit
+n % 10 / 10     // (n % 10) / 10  = 8 / 10   = 0   ✗</pre>
+    <p>הפעולות <code>*</code>, <code>/</code> ו-<code>%</code> הן באותה עדיפות ומתבצעות משמאל לימין.</p>
+  </div>
+</section>
+
+<!-- ============ 5. רפלקציה ============ -->
+<section id="reflection">
+  <h2>חלק ו: שאלה רפלקטיבית</h2>
+  <p>חבר שלכם לא היה בשיעור. כתבו לו הסבר קצר (4 עד 6 משפטים):</p>
+  <ol>
+    <li>איך מוציאים ממספר ארבע-ספרתי את <b>ספרת המאות</b>, ולמה הביטוי שבחרתם עובד? (אל תכתבו רק את הביטוי. הסבירו מה כל פעולה "עושה" למספר.)</li>
+    <li>בתרגיל החניון <code>(int)Math.Round</code> לא התאים. הסבירו למה. אחר כך תנו דוגמה משלכם למצב שבו דווקא <b>עיגול לקרוב</b> הוא הנכון, ולמצב שבו נכון <b>לחתוך</b> עם <code>(int)</code>.</li>
+    <li>איזו טעות מחלק ה הייתה הכי מפתיעה בשבילכם, ואיך תזהו אותה בפעם הבאה?</li>
+  </ol>
+  <textarea id="refl" placeholder="ההסבר שלי..."></textarea>
+  <label class="done"><input type="checkbox" class="donebox"> כתבתי</label>
+</section>
+
+<footer>דף עבודה משלים · C# · כיתה י · קלט, פלט, פעולות חשבון, Math ו-Random</footer>
+</div>
+
+<script>
+(function(){
+  // ---------- MCQ data ----------
+  var Q = [
+    {stem:'מה יודפס?', code:'int a = 17, b = 5;\nConsole.WriteLine(a / b + " " + a % b);',
+     opts:['3.4 2','3 2','3 3','3.4 0.4'], ans:1, skill:'הבנת חילוק בשלמים ושארית',
+     why:'שני המשתנים שלמים, ולכן 17/5 = 3 (החלק השברי נחתך) ו-17%5 = 2 (כי 5·3 = 15 ונשארו 2).'},
+    {stem:'מה יודפס?', code:'double x = 7 / 2;\nConsole.WriteLine(x);',
+     opts:['3.5','4','3','שגיאת קומפילציה'], ans:2, skill:'סדר החישוב לעומת טיפוס המשתנה',
+     why:'הביטוי 7/2 מחושב קודם כחילוק בשלמים ושווה 3. רק אחר כך הערך 3 נשמר במשתנה double. כדי לקבל 3.5 צריך לכתוב 7 / 2.0.'},
+    {stem:'אילו ערכים יכולה להחזיר הפעולה הבאה?', code:'int r = rnd.Next(5, 11);',
+     opts:['5 עד 11 כולל','6 עד 10 כולל','5 עד 10 כולל','0 עד 11'], ans:2, skill:'גבולות Random',
+     why:'הגבול התחתון (5) כלול והגבול העליון (11) לא כלול, ולכן הערכים הם 5, 6, ..., 10.'},
+    {stem:'מה יודפס?', code:'Console.WriteLine(1 + 2 + "3" + 4 + 5);',
+     opts:['15','12345','3345','339'], ans:2, skill:'סדר פעולות וצירוף מחרוזות',
+     why:'הביטוי מחושב משמאל לימין: 1+2 = 3 (חיבור מספרים), אחר כך 3 + "3" = "33" (מחרוזת), ומשם כל + מצרף טקסט: "334" ואז "3345".'},
+    {stem:'n הוא מספר תלת-ספרתי שלם. איזה ביטוי מחזיר את ספרת העשרות שלו?', code:'',
+     opts:['n % 10 / 10','n / 10 % 10','n % 100','n / 100'], ans:1, skill:'פירוק מספר לספרות',
+     why:'n/10 "מוחק" את ספרת האחדות (למשל 472 הופך ל-47), ואז %10 מחזיר את הספרה האחרונה שנשארה, כלומר 7. האפשרות n%10/10 תמיד שווה 0.'}
+  ];
+  var box = document.getElementById('mcq');
+  var answered = {};
+  Q.forEach(function(q,i){
+    var d = document.createElement('div'); d.className='q';
+    var h = '<div class="stem">'+(i+1)+'. '+q.stem+' <span class="skill">'+q.skill+'</span></div>';
+    if(q.code) h += '<pre>'+esc(q.code)+'</pre>';
+    h += '<div class="opts">';
+    q.opts.forEach(function(o,j){ h += '<button class="opt" data-j="'+j+'"><span class="ltr" style="display:inline-block">'+esc(o)+'</span></button>'; });
+    h += '</div><div class="fb"></div>';
+    d.innerHTML = h;
+    var btns = d.querySelectorAll('.opt'), fb = d.querySelector('.fb');
+    btns.forEach(function(b){
+      b.addEventListener('click',function(){
+        var j = +b.getAttribute('data-j');
+        btns.forEach(function(x){x.disabled=true;});
+        btns[q.ans].classList.add('correct');
+        if(j===q.ans){ fb.className='fb show ok'; fb.innerHTML='נכון! <span class="why">'+q.why+'</span>'; answered[i]=1; }
+        else{ b.classList.add('wrong'); fb.className='fb show bad'; fb.innerHTML='לא נכון. <span class="why">'+q.why+'</span>'; answered[i]=0.5; }
+        var retry = document.createElement('button'); retry.className='b'; retry.textContent='נסה שוב'; retry.style.marginTop='8px';
+        retry.onclick=function(){ btns.forEach(function(x){x.disabled=false;x.classList.remove('correct','wrong');}); fb.className='fb'; retry.remove(); delete answered[i]; upd(); };
+        fb.appendChild(document.createElement('br')); fb.appendChild(retry);
+        upd();
+      });
+    });
+    box.appendChild(d);
+  });
+
+  // ---------- trace tables ----------
+  var T = [
+    {title:'מה קרה ל-a?', level:'l1', lname:'בסיסי', skill:'מעקב אחרי / ו-%, הבנת הקשר בין מנה לשארית',
+     given:'',
+     cols:['a','b','c','d'],
+     rows:[
+      {st:'int a = 47, b = 6;', v:{a:'47',b:'6'}},
+      {st:'int c = a / b;', v:{c:'7'}},
+      {st:'int d = a % b;', v:{d:'5'}},
+      {st:'a = c * b + d;', v:{a:'47'}},
+      {st:'b = b + d * 2;', v:{b:'16'}},
+      {st:'Console.WriteLine(a + " " + b + " " + c + " " + d);', out:'47 16 7 5'}
+     ],
+     q:'הערך של a בסוף שווה לערך שלו בהתחלה. האם זה מקרי? הסבירו בעזרת הקשר בין a, b, c ו-d, ונסחו כלל שנכון לכל שני מספרים שלמים חיוביים.',
+     a:'זה לא מקרי. לכל a ו-b חיוביים מתקיים a = (a / b) * b + a % b: המנה כפול המחלק ועוד השארית מחזירים את המספר המקורי. ב-c * b + d חישבנו בדיוק את זה (b עוד לא השתנה באותה שורה).'},
+
+    {title:'פונקציות Math', level:'l2', lname:'בינוני', skill:'מעקב אחרי Math, double מול int, עיגול מול חיתוך',
+     given:'קלט: 3 ואחריו 8',
+     cols:['x','y','p','q','m','r'],
+     rows:[
+      {st:'int x = int.Parse(Console.ReadLine());', v:{x:'3'}},
+      {st:'int y = int.Parse(Console.ReadLine());', v:{y:'8'}},
+      {st:'double p = Math.Pow(y - x, 2);', v:{p:'25'}},
+      {st:'double q = Math.Sqrt(p + 144);', v:{q:'13'}},
+      {st:'int m = Math.Max(x, y) % Math.Min(x, y);', v:{m:'2'}},
+      {st:'int r = (int)Math.Round(q / 2);', v:{r:'6'}},
+      {st:'x = (int)(q / 2);', v:{x:'6'}},
+      {st:'Console.WriteLine(p + " " + q + " " + m + " " + r + " " + x);', out:'25 13 2 6 6'}
+     ],
+     q:'גם r וגם x קיבלו 6, אבל מסיבות שונות. הסבירו כל אחת. מה היה מתקבל ב-r אילו q היה 15?',
+     a:'q / 2 = 6.5. ל-x נכנס 6 כי (int) חותך את החלק השברי. ל-r נכנס 6 כי 6.5 נמצא בדיוק באמצע, ו-Math.Round מעגל אז למספר הזוגי הקרוב. אילו q היה 15: q / 2 = 7.5, והעיגול היה ל-8 (הזוגי הקרוב).'},
+
+    {title:'קובייה ו-Random', level:'l2', lname:'בינוני', skill:'הבנת גבולות Random, שילוב % ו-Math',
+     given:'הניחו שההגרלה הראשונה החזירה 4 והשנייה החזירה 9.',
+     cols:['a','b','c','d'],
+     rows:[
+      {st:'Random rnd = new Random();'},
+      {st:'int a = rnd.Next(1, 7);', v:{a:'4'}},
+      {st:'int b = rnd.Next(10);', v:{b:'9'}},
+      {st:'int c = a * 10 + b;', v:{c:'49'}},
+      {st:'int d = (int)Math.Sqrt(c) + c % a;', v:{d:'8'}},
+      {st:'Console.WriteLine(c + " " + d);', out:'49 8'}
+     ],
+     q:'מה הערך הקטן ביותר ומה הערך הגדול ביותר ש-c יכול לקבל בהרצות שונות? נמקו.',
+     a:'a הוא בין 1 ל-6 ו-b הוא בין 0 ל-9 (הגבול העליון לא כלול). המינימום: 1·10 + 0 = 10. המקסימום: 6·10 + 9 = 69.'},
+
+    {title:'ספרות, ++ ו-‎--', level:'l3', lname:'מתקדם', skill:'פירוק לספרות, ++/-- לפני ואחרי, צירוף מחרוזות',
+     given:'קלט: 2734',
+     cols:['num','u','h','s','k','t'],
+     rows:[
+      {st:'int num = int.Parse(Console.ReadLine());', v:{num:'2734'}},
+      {st:'int u = num % 10;', v:{u:'4'}},
+      {st:'int h = num / 100 % 10;', v:{h:'7'}},
+      {st:'int s = num / 1000 + u;', v:{s:'6'}},
+      {st:'num = num - u + h;', v:{num:'2737'}},
+      {st:'int k = s++ * 2;', v:{k:'12',s:'7'}},
+      {st:'int t = --h + num % 100;', v:{h:'6',t:'43'}},
+      {st:'Console.WriteLine("{0} {1} {2} {3}", num, s, k, t);', out:'2737 7 12 43'},
+      {st:'Console.WriteLine(num / 10 % 10 + u + "" + h);', out:'76'}
+     ],
+     q:'בשורה האחרונה הודפס 76 ולא 346. הסבירו את סדר החישוב. בנוסף: מה ההבדל בין s++ לבין ‎--h בשורות של k ו-t?',
+     a:'הביטוי מחושב משמאל לימין: num / 10 % 10 = 3, ואז 3 + u = 7 (חיבור מספרים, כי עוד לא הופיעה מחרוזת). 7 + "" נותן את המחרוזת "7", ואז מצורף h, כלומר "76". s++ משתמש בערך הישן (6) ורק אחר כך מגדיל את s ל-7. ‎--h קודם מקטין את h ל-6 ורק אחר כך משתמש בערך.'}
+  ];
+  var tb = document.getElementById('traceBox'), traceSolved = {};
+  T.forEach(function(t,ti){
+    var d = document.createElement('div'); d.className='ex trace';
+    var h = '<h3><span class="level '+t.level+'">'+t.lname+'</span> מעקב '+(ti+1)+': '+t.title+' <span class="skill">מיומנות: '+t.skill+'</span></h3>';
+    if(t.given) h += '<div class="given">'+t.given+'</div>';
+    h += '<div class="tscroll"><table><tr><th>שורה בתוכנית</th>';
+    t.cols.forEach(function(c){ h += '<th class="ltrh">'+c+'</th>'; });
+    h += '<th>פלט</th></tr>';
+    t.rows.forEach(function(r,ri){
+      h += '<tr><td class="st">'+esc(r.st)+'</td>';
+      t.cols.concat(['__out']).forEach(function(c){ h += '<td class="cell"><input data-r="'+ri+'" data-c="'+c+'" autocomplete="off" spellcheck="false"></td>'; });
+      h += '</tr>';
+    });
+    h += '</table></div><div class="tres"></div>';
+    h += '<p><b>שאלת הבנה:</b> '+t.q+'</p><textarea placeholder="התשובה שלי..." style="min-height:70px"></textarea>';
+    h += '<div class="btns"><button class="b tchk">בדוק</button><button class="b tclr">נקה</button><button class="b tsol">פתרון</button></div>';
+    h += '<div class="reveal sol"><p>'+t.a+'</p></div>';
+    d.innerHTML = h;
+    var ins = d.querySelectorAll('input'), res = d.querySelector('.tres');
+    function norm(s){ return (s||'').trim().replace(/\s+/g,' '); }
+    function same(a,b){ a=norm(a); b=norm(b); if(a===b) return true; var x=parseFloat(a), y=parseFloat(b); return a!=='' && !isNaN(x) && !isNaN(y) && x===y && /^-?[\d.]+$/.test(a); }
+    d.querySelector('.tchk').onclick = function(){
+      var cur = {}, wrong = 0, missing = 0;
+      t.rows.forEach(function(r,ri){
+        t.cols.concat(['__out']).forEach(function(c){
+          var inp = d.querySelector('input[data-r="'+ri+'"][data-c="'+c+'"]'), cell = inp.parentNode, val = inp.value;
+          var exp = c==='__out' ? r.out : (r.v && r.v[c]);
+          cell.classList.remove('good','badc');
+          if(exp !== undefined){
+            if(norm(val)===''){ missing++; cell.classList.add('badc'); }
+            else if(same(val,exp)) cell.classList.add('good');
+            else { wrong++; cell.classList.add('badc'); }
+          } else if(norm(val)!==''){
+            // allowed only if student repeated the current (unchanged) value
+            if(c!=='__out' && cur[c]!==undefined && same(val,cur[c])) {}
+            else { wrong++; cell.classList.add('badc'); }
+          }
+        });
+        if(r.v) for(var k in r.v) cur[k]=r.v[k];
+      });
+      if(!wrong && !missing){ res.className='tres ok'; res.textContent='כל הכבוד! הטבלה נכונה.'; traceSolved[ti]=1; }
+      else { res.className='tres bad'; res.textContent = (wrong? wrong+' תאים שגויים':'') + (wrong&&missing?' · ':'') + (missing? missing+' תאים חסרים':'') + '. בדקו את התאים האדומים.'; delete traceSolved[ti]; }
+      upd();
+    };
+    d.querySelector('.tclr').onclick = function(){ ins.forEach(function(i){ i.value=''; i.parentNode.classList.remove('good','badc'); }); res.textContent=''; delete traceSolved[ti]; upd(); };
+    var sb = d.querySelector('.tsol'), sol = d.querySelector('.reveal.sol');
+    sb.onclick = function(){
+      if(!sol.classList.contains('show') && !sb.dataset.armed){ sb.dataset.armed='1'; sb.textContent='ניסיתם לבד? לחצו שוב לפתרון'; return; }
+      var show = !sol.classList.contains('show');
+      sol.classList.toggle('show', show);
+      sb.textContent = show ? 'הסתר פתרון' : 'פתרון';
+      if(show){
+        t.rows.forEach(function(r,ri){
+          if(r.v) for(var k in r.v) d.querySelector('input[data-r="'+ri+'"][data-c="'+k+'"]').value = r.v[k];
+          if(r.out!==undefined) d.querySelector('input[data-r="'+ri+'"][data-c="__out"]').value = r.out;
+        });
+      }
+    };
+    tb.appendChild(d);
+  });
+
+  // ---------- reveal buttons ----------
+  document.querySelectorAll('.ex').forEach(function(ex){
+    ex.querySelectorAll('button[data-t]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t = b.getAttribute('data-t');
+        var el = ex.querySelector('.reveal.'+t);
+        if(t==='sol' && !el.classList.contains('show') && !b.dataset.armed){
+          b.dataset.armed='1'; b.textContent='ניסיתם לבד? לחצו שוב לפתרון';
+          return;
+        }
+        el.classList.toggle('show');
+        if(t==='sol'){ b.textContent = el.classList.contains('show') ? 'הסתר פתרון' : 'פתרון'; }
+      });
+    });
+  });
+
+  // ---------- copy buttons on pre ----------
+  document.querySelectorAll('pre').forEach(function(p){
+    var c = document.createElement('button'); c.className='copy'; c.textContent='העתק';
+    c.onclick=function(){
+      var cl = p.cloneNode(true); var bt = cl.querySelector('.copy'); if(bt) bt.remove();
+      var txt = cl.textContent;
+      var done=function(){c.textContent='הועתק ✓';setTimeout(function(){c.textContent='העתק';},1200);};
+      try{ navigator.clipboard.writeText(txt).then(done,function(){fallback(txt);done();}); }catch(e){ fallback(txt); done(); }
+    };
+    p.appendChild(c);
+  });
+  function fallback(t){ var a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand('copy');}catch(e){} a.remove(); }
+
+  // ---------- progress ----------
+  var boxes = document.querySelectorAll('.donebox');
+  boxes.forEach(function(b){ b.addEventListener('change',upd); });
+  function upd(){
+    var total = Q.length + T.length + boxes.length, got = 0;
+    for(var k in answered) got += answered[k];
+    for(var k3 in traceSolved) got++;
+    boxes.forEach(function(b){ if(b.checked) got++; });
+    var pct = Math.round(got/total*100);
+    document.getElementById('pbar').style.width = pct+'%';
+    var right = 0; for(var k2 in answered) if(answered[k2]===1) right++;
+    document.getElementById('ptext').textContent = 'התקדמות: '+pct+'%  ·  שאלות חזרה נכונות בניסיון הראשון: '+right+' מתוך '+Q.length+'  ·  טבלאות מעקב: '+Object.keys(traceSolved).length+' מתוך '+T.length;
+  }
+  upd();
+
+  // ---------- random lab ----------
+  document.getElementById('labRun').addEventListener('click',function(){
+    var a = parseInt(document.getElementById('labMin').value,10);
+    var b = parseInt(document.getElementById('labMax').value,10);
+    var hist = document.getElementById('labHist'), msg = document.getElementById('labMsg');
+    hist.innerHTML=''; msg.textContent='';
+    if(isNaN(a)||isNaN(b)){ msg.textContent='הכניסו שני מספרים שלמים.'; return; }
+    if(b<=a){ msg.textContent='ב-C# זו שגיאה בזמן ריצה (ArgumentOutOfRangeException): max חייב להיות גדול מ-min.'; return; }
+    if(b-a>20){ msg.textContent='כדי שהגרף יהיה קריא, בחרו טווח של עד 20 ערכים.'; return; }
+    var cnt={}, i, v, max=0;
+    for(i=a;i<=b;i++) cnt[i]=0;
+    for(i=0;i<1000;i++){ v = a + Math.floor(Math.random()*(b-a)); cnt[v]++; }
+    for(i=a;i<=b;i++) if(cnt[i]>max) max=cnt[i];
+    for(i=a;i<=b;i++){
+      var r=document.createElement('div'); r.className='hrow';
+      r.innerHTML='<span class="v">'+i+'</span><div><div class="bb" style="width:'+(max?cnt[i]/max*100:0)+'%;'+(i===b?'background:#b3261e;min-width:2px':'')+'"></div></div><span class="c">'+cnt[i]+'</span>';
+      hist.appendChild(r);
+    }
+    msg.innerHTML='הערך <b class="ltr">'+b+'</b> הופיע <b>'+cnt[b]+'</b> פעמים. זה לא מקרי: הגבול העליון לא כלול.';
+  });
+
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+})();
+</script>
+</body>
+</html>
